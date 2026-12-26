@@ -1,16 +1,24 @@
+@let current = state();
 <div class="container">
-    @if (loading) {
-        <h5>Loading...</h5>
+    @switch (current.status) {
+        @case ('loading') {
+        <h5 role="status">Cargando…</h5>
         }
-        
-        @if (!loading) {
+        @case ('loaded') {
         <div class="card" style="width: 18rem;">
-            <img src="{{product?.image}}" class="card-img-top" alt="{{product?.title}}">
+            <img [src]="current.product.image" class="card-img-top" [alt]="current.product.title">
             <div class="card-body">
-                <h4>{{product?.price | currency }}</h4>
-                <h5 class="card-title">{{product?.title}}</h5>
-                <p class="card-text">{{product?.description}}</p>
+                <h4>{{current.product.price | currency: 'USD' }}</h4>
+                <h5 class="card-title">{{current.product.title}}</h5>
+                <p class="card-text">{{current.product.description}}</p>
             </div>
         </div>
         }
+        @default {
+        <div class="text-center mt-4" role="alert">
+            <p>{{current.status === 'not-found' ? 'El producto no existe.' : 'No se pudo cargar el producto.'}}</p>
+            <a routerLink="/products">Volver al listado</a>
+        </div>
+        }
+    }
 </div>
