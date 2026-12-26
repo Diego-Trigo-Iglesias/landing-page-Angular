@@ -1,32 +1,44 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { CurrencyPipe } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { catchError, map, Observable, of, startWith, switchMap } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 import { Product } from '../../models/product.module';
+
+type DetailState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'not-found' }
+  | { status: 'loaded'; product: Product };
 
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CurrencyPipe, RouterLink],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.css'
 })
-export class ProductDetailComponent implements OnInit {
+export class ProductDetailComponent {
 
-  loading: boolean = true;
-  public product?: Product;
+  private route = inject(ActivatedRoute);
+  private apiService = inject(ApiService);
 
-  private _route = inject(ActivatedRoute);
-  private _apiService = inject(ApiService);
+  // switchMap cancela la petición anterior si cambia el id de la ruta.
+  readonly state = toSignal(
+    this.route.paramMap.pipe(switchMap((params) => this.loadProduct(params.get('id')!))),
+    { requireSync: true }
+  );
 
-  ngOnInit(): void {
-    this._route.params.subscribe(params => {
-      this._apiService.getProductById(params['id']).subscribe((data: Product) => {
-        this.product = data
-        this.loading = false;
-      });
-    }
-    )
+  private loadProduct(id: string): Observable<DetailState> {
+    return this.apiService.getProductById(id).pipe(
+      // Fake Store API responde 200 con el cuerpo vacío si el producto no existe.
+      map((product: Product | null): DetailState =>
+        product ? { status: 'loaded', product } : { status: 'not-found' }
+      ),
+      catchError((): Observable<DetailState> => of({ status: 'error' })),
+      startWith<DetailState>({ status: 'loading' })
+    );
   }
 
 }
