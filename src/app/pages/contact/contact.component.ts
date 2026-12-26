@@ -1,34 +1,38 @@
-
-import { Component, OnInit } from '@angular/core';
-import { CommonModule, NgClass } from '@angular/common';
-import { ReactiveFormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, NgClass],
+  imports: [ReactiveFormsModule],
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.css'
 })
-export class ContactComponent implements OnInit {
-  contactForm!: FormGroup;
+export class ContactComponent {
+  readonly contactForm = inject(NonNullableFormBuilder).group({
+    email: ['', [Validators.required, Validators.email]],
+    message: ['', [Validators.required, Validators.minLength(10)]]
+  });
+  readonly submitted = signal(false);
 
-  constructor(private formBuilder: FormBuilder) {
-    this.contactForm = this.formBuilder.group({
-      email: ['', [Validators.required, Validators.email]],
-      message: ['', [Validators.required, Validators.minLength(10)]]
-    })
+  enviar() {
+    this.submitted.set(false);
+    if (this.contactForm.invalid) {
+      this.contactForm.markAllAsTouched();
+      return;
+    }
+    // Demo sin backend: aquí iría la llamada al servicio que envíe el mensaje.
+    this.submitted.set(true);
+    this.contactForm.reset();
   }
 
-  enviar(event: Event) {
-    event.preventDefault();
-    console.log(this.contactForm.value);
+  isInvalid(field: 'email' | 'message') {
+    const control = this.contactForm.controls[field];
+    return control.invalid && control.touched;
   }
 
-  ngOnInit(): void {}
-
-  hasErrors(field: string, typeError: string) {
-    return this.contactForm.get(field)?.hasError(typeError) && this.contactForm.get(field)?.touched;
+  hasErrors(field: 'email' | 'message', typeError: string) {
+    return this.isInvalid(field) && this.contactForm.controls[field].hasError(typeError);
   }
 
 }

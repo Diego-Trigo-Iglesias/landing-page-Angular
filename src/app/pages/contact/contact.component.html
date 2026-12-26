@@ -1,39 +1,52 @@
 <div class="container">
-    <form [formGroup]="contactForm" class="row g-3 needs-validation" novalidate (submit)="enviar($event)">
+    <form [formGroup]="contactForm" class="row g-3 needs-validation" novalidate (ngSubmit)="enviar()">
         <div class="mb-3">
-            <label for="exampleFormControlInput1" class="form-label">Email </label>
-            <input type="email" 
-            class="form-control" 
-            id="exampleFormControlInput1" 
-            placeholder="name@example.com" 
+            <label for="contact-email" class="form-label">Correo electrónico</label>
+            <input type="email"
+            class="form-control"
+            id="contact-email"
+            placeholder="nombre@ejemplo.com"
+            autocomplete="email"
             formControlName="email"
-            [ngClass]="{'is-invalid' : hasErrors('email', 'required') || hasErrors('email', 'email')}"
+            [class.is-invalid]="isInvalid('email')"
+            [attr.aria-invalid]="isInvalid('email')"
+            aria-describedby="contact-email-error"
             >
-            @if (hasErrors('email', 'required')) {
-                <span class="text-danger">You have to complete this field</span>
-            }
-            @if (hasErrors('email', 'email')) {
-                <span class="text-danger">Invalid email format</span>
-            }
-
+            <span id="contact-email-error" class="text-danger">
+                @if (hasErrors('email', 'required')) {
+                    Este campo es obligatorio
+                }
+                @if (hasErrors('email', 'email')) {
+                    El formato del correo no es válido
+                }
+            </span>
         </div>
         <div class="mb-3">
-            <label for="exampleFormControlTextarea1" class="form-label">Message</label>
+            <label for="contact-message" class="form-label">Mensaje</label>
             <textarea class="form-control"
-            id="exampleFormControlTextarea1" 
-            rows="5" 
+            id="contact-message"
+            rows="5"
             formControlName="message"
-            [ngClass]="{'is-invalid' : hasErrors('message', 'required') || hasErrors('message', 'minlength')}"
+            [class.is-invalid]="isInvalid('message')"
+            [attr.aria-invalid]="isInvalid('message')"
+            aria-describedby="contact-message-error"
             ></textarea>
-            @if (hasErrors('message', 'required')) {
-                <span class="text-danger">You have to complete this field</span>
-            }
-            @if (hasErrors('message', 'minlength')) {
-                <span class="text-danger">You have to write at least 10 characters</span>
-            }
+            <span id="contact-message-error" class="text-danger">
+                @if (hasErrors('message', 'required')) {
+                    Este campo es obligatorio
+                }
+                @if (hasErrors('message', 'minlength')) {
+                    Escribe al menos 10 caracteres
+                }
+            </span>
         </div>
         <div class="col-12">
-            <button class="btn btn-primary" type="submit">Submit</button>
+            <button class="btn btn-primary" type="submit">Enviar</button>
         </div>
+        @if (submitted()) {
+        <div class="col-12">
+            <p class="alert alert-success" role="status">Formulario correcto. Es una demo: el mensaje no se ha enviado a ningún servidor.</p>
+        </div>
+        }
     </form>
 </div>
