@@ -1,3 +1,9 @@
+@let current = state();
+@if (current.status === 'loading') {
+    <p class="text-center mt-4" role="status">Cargando productos…</p>
+} @else if (current.status === 'error') {
+    <p class="alert alert-danger m-4" role="alert">No se pudieron cargar los productos. Inténtalo de nuevo más tarde.</p>
+} @else {
 <table class="table table-striped table-hover">
     <thead>
         <tr>
@@ -8,14 +14,17 @@
         </tr>
     </thead>
     <tbody>
-        @for (product of productList; track $index) {<tr>
+        @for (product of current.products; track product.id) {<tr>
             <th scope="row">{{product.id}}</th>
             <td>{{product.title}}</td>
-            <td [ngClass]="{price: product.price > 140}">{{product.price | currency: 'EUR' }}</td>
+            <td [class.price]="product.price > highPrice">{{product.price | currency: 'USD' }}</td>
             <td>
-                <button type="button" class="btn btn-outline-secondary" (click)="goToDetail(product.id)">Detail</button>
+                <button type="button" class="btn btn-outline-secondary" (click)="goToDetail(product.id)">Ver detalle</button>
             </td>
+        </tr>} @empty {<tr>
+            <td colspan="4">No hay productos disponibles.</td>
         </tr>}
 
     </tbody>
 </table>
+}
