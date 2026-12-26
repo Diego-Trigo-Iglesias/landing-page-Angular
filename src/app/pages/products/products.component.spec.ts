@@ -12,18 +12,18 @@ describe('ProductsComponent', () => {
     return { fixture, request, text: () => (fixture.nativeElement as HTMLElement).textContent };
   };
 
-  it('muestra los productos recibidos con el precio en dólares', async () => {
+  it('muestra los productos recibidos con el precio en dólares', () => {
     const { fixture, request, text } = setup();
     request.flush([{ id: 1, title: 'Mochila', price: 109.95 }]);
-    await fixture.whenStable();
+    fixture.detectChanges();
     expect(text()).toContain('Mochila');
     expect(text()).toContain('$109.95');
   });
 
-  it('avisa si la API falla', async () => {
+  it('avisa si la API falla', () => {
     const { fixture, request, text } = setup();
     request.flush(null, { status: 500, statusText: 'Error' });
-    await fixture.whenStable();
+    fixture.detectChanges();
     expect(text()).toContain('No se pudieron cargar los productos');
   });
 });
