@@ -1,27 +1,24 @@
-# LandingPageAngular
+# Landing Page Angular
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.8.
+Demo de una tienda hecha con Angular 22 y Bootstrap 5: portada, listado y detalle de productos y
+formulario de contacto. Publicada en <https://landing-angular-page.netlify.app/>.
 
-## Development server
+- Los productos se leen de [Fake Store API](https://fakestoreapi.com/). La URL está en el token
+  `API_URL` de `src/app/services/api.service.ts`.
+- El formulario valida los datos, pero no envía el mensaje: no hay backend.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## Puesta en marcha
 
-## Code scaffolding
+Requiere Node 24.15 o superior (`.nvmrc`); con la rama 22, a partir de la 22.22.3.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+```bash
+npm ci
+npm start        # http://localhost:4200
+npm test         # Vitest, no necesita navegador
+npm run build    # genera dist/landing-page-angular/browser
+```
 
-## Build
+## Despliegue
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Netlify sirve `dist/landing-page-angular/browser`. `public/_redirects` envía todas las rutas a
+`index.html` para que funcionen al abrirlas o recargarlas directamente.
